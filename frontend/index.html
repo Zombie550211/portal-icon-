@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Inicio · Portal de pagos</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/portal.css">
+  <!-- No pinta hasta leer #fin (tras los scripts): la barra ya está puesta y la transición entre páginas la encuentra. -->
+  <link rel="expect" href="#fin" blocking="render">
+  <link rel="modulepreload" href="js/graficos3d.js">
+  <link rel="modulepreload" href="vendor/three-0.170.0.module.min.js">
+</head>
+<body class="cargando">
+  <main>
+    <section class="banda">
+      <div class="banda-interior">
+        <div class="banda-texto">
+          <p class="banda-saludo" id="saludo">Hola</p>
+          <h1>Resumen general</h1>
+          <div class="banda-controles">
+            <label class="selector-mes">
+              <svg aria-hidden="true"><use href="img/iconos.svg#i-cal"/></svg>
+              <span class="sr">Mes</span>
+              <select id="mes"></select>
+              <svg aria-hidden="true" class="selector-chev"><use href="img/iconos.svg#i-chev"/></svg>
+            </label>
+            <span class="chip-datos" id="chip-datos"><span class="punto" aria-hidden="true"></span><span id="chip-texto">—</span></span>
+          </div>
+        </div>
+        <img class="banda-ilustracion" src="img/ilustracion.svg" alt="" width="440" height="230">
+      </div>
+    </section>
+
+    <div class="pagina sobre-banda">
+      <section class="kpis4" aria-label="Indicadores del mes">
+        <a class="kpi4 indigo" id="kpi-inversion" href="recibos.html">
+          <span class="kpi4-icono"><svg aria-hidden="true"><use href="img/iconos.svg#i-card"/></svg></span>
+          <span class="kpi4-etiqueta">Inversión registrada</span>
+          <span class="kpi4-valor" id="v-total">—</span>
+          <span class="kpi4-nota" id="v-delta">Suma de los pagos del mes</span>
+          <svg class="kpi4-fondo" aria-hidden="true"><use href="img/iconos.svg#i-card"/></svg>
+        </a>
+        <a class="kpi4 esmeralda" id="kpi-recibos" href="recibos.html">
+          <span class="kpi4-icono"><svg aria-hidden="true"><use href="img/iconos.svg#i-doc"/></svg></span>
+          <span class="kpi4-etiqueta">Recibos registrados</span>
+          <span class="kpi4-valor" id="v-recibos">—</span>
+          <span class="kpi4-nota" id="v-recibos-nota">Comprobantes PDF del mes</span>
+          <svg class="kpi4-fondo" aria-hidden="true"><use href="img/iconos.svg#i-doc"/></svg>
+        </a>
+        <a class="kpi4 ambar" id="kpi-promedio" href="recibos.html">
+          <span class="kpi4-icono"><svg aria-hidden="true"><use href="img/iconos.svg#i-trend"/></svg></span>
+          <span class="kpi4-etiqueta">Pago promedio</span>
+          <span class="kpi4-valor" id="v-promedio">—</span>
+          <span class="kpi4-nota">Monto medio por recibo</span>
+          <svg class="kpi4-fondo" aria-hidden="true"><use href="img/iconos.svg#i-trend"/></svg>
+        </a>
+        <a class="kpi4 rosa" id="kpi-dias" href="recibos.html">
+          <span class="kpi4-icono"><svg aria-hidden="true"><use href="img/iconos.svg#i-cal"/></svg></span>
+          <span class="kpi4-etiqueta">Días con pagos</span>
+          <span class="kpi4-valor" id="v-dias">—</span>
+          <span class="kpi4-nota" id="v-dias-nota">Días con al menos un pago</span>
+          <svg class="kpi4-fondo" aria-hidden="true"><use href="img/iconos.svg#i-cal"/></svg>
+        </a>
+      </section>
+
+      <div class="fila-graficos">
+        <section class="panel bloque">
+          <header class="bloque-cabecera">
+            <span class="bloque-icono indigo"><svg aria-hidden="true"><use href="img/iconos.svg#i-trend"/></svg></span>
+            <div><h2>Inversión acumulada del mes</h2><p class="tenue">Cómo crece el gasto día a día, frente al mes anterior</p></div>
+          </header>
+          <div class="leyenda" id="leyenda-area"></div>
+          <div class="area" id="area" role="img" aria-label="Inversión acumulada por día"></div>
+        </section>
+
+        <section class="panel bloque">
+          <header class="bloque-cabecera">
+            <span class="bloque-icono azul"><svg aria-hidden="true"><use href="img/iconos.svg#i-pie"/></svg></span>
+            <div><h2>Inversión por cuenta</h2><p class="tenue">Reparto del mes entre las cuentas de Google Ads</p></div>
+          </header>
+          <div class="dona-caja">
+            <div class="dona con-3d" id="dona" role="img" aria-label="Reparto de la inversión por cuenta"></div>
+            <p class="dona-pista" id="dona-pista" hidden>Toca un segmento para ver su monto · desliza de lado para girarla</p>
+            <ul class="dona-leyenda" id="dona-leyenda"></ul>
+          </div>
+          <p class="vacio-chico" id="dona-vacio" hidden>Sin pagos registrados en este mes.</p>
+        </section>
+      </div>
+
+      <div class="fila-3">
+        <section class="panel bloque">
+          <header class="bloque-cabecera">
+            <span class="bloque-icono verde"><svg aria-hidden="true"><use href="img/iconos.svg#i-check"/></svg></span>
+            <div><h2>Conciliación</h2><p class="tenue">Monto del mes ya cruzado con la tarjeta</p></div>
+          </header>
+          <div class="anillo-caja">
+            <div class="anillo con-3d" id="anillo" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Porcentaje conciliado"></div>
+            <div class="anillo-datos">
+              <p><span class="punto-estado ok"></span>Conciliado</p>
+              <p class="anillo-monto" id="c-ok">—</p>
+              <p class="tenue" id="c-ok-n">—</p>
+              <p class="anillo-sep"><span class="punto-estado pendiente"></span>Pendiente</p>
+              <p class="anillo-monto" id="c-pen">—</p>
+              <p class="tenue" id="c-pen-n">—</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel bloque">
+          <header class="bloque-cabecera">
+            <span class="bloque-icono ambar"><svg aria-hidden="true"><use href="img/iconos.svg#i-clock"/></svg></span>
+            <div><h2>Último día con pagos</h2><p class="tenue" id="ud-fecha">—</p></div>
+          </header>
+          <div class="mini-stats" id="ud-stats">
+            <div><span class="mini-icono"><svg aria-hidden="true"><use href="img/iconos.svg#i-card"/></svg></span><p class="mini-valor" id="ud-total">—</p><p class="tenue">Pagado</p></div>
+            <div><span class="mini-icono"><svg aria-hidden="true"><use href="img/iconos.svg#i-doc"/></svg></span><p class="mini-valor" id="ud-recibos">—</p><p class="tenue">Recibos</p></div>
+            <div><span class="mini-icono"><svg aria-hidden="true"><use href="img/iconos.svg#i-users"/></svg></span><p class="mini-valor" id="ud-cuentas">—</p><p class="tenue">Cuentas</p></div>
+          </div>
+        </section>
+
+        <section class="panel bloque">
+          <header class="bloque-cabecera">
+            <span class="bloque-icono rosa"><svg aria-hidden="true"><use href="img/iconos.svg#i-alert"/></svg></span>
+            <div><h2>Revisión de datos</h2><p class="tenue">Lo que conviene revisar este mes</p></div>
+          </header>
+          <ul class="revision" id="revision"></ul>
+        </section>
+      </div>
+
+      <section aria-label="Accesos rápidos">
+        <h2 class="seccion-titulo">Accesos rápidos</h2>
+        <nav class="accesos" id="accesos"></nav>
+      </section>
+
+      <footer class="pie-inicio tenue">
+        <span id="pie-empresa">Portal de pagos</span>
+        <span id="pie-actualizado"></span>
+      </footer>
+    </div>
+  </main>
+  <div class="tooltip" id="tooltip" role="tooltip" hidden></div>
+  <script src="js/comun.js"></script>
+  <script src="js/inicio.js"></script>
+  <div id="fin" hidden></div>
+</body>
+</html>

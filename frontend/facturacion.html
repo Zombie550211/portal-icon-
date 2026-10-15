@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Facturación</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/portal.css">
+  <!-- No pinta hasta leer #fin (tras los scripts): la barra ya está puesta y la transición entre páginas la encuentra. -->
+  <link rel="expect" href="#fin" blocking="render">
+</head>
+<body class="cargando">
+  <main>
+    <section class="banda banda-chica">
+      <div class="banda-interior">
+        <div class="banda-texto">
+          <p class="banda-eyebrow"><svg aria-hidden="true"><use href="img/iconos.svg#i-table"/></svg>Control de gastos</p>
+          <h1>Facturación</h1>
+          <p class="banda-sub">Monto y ventas de cada cuenta, día a día.</p>
+        </div>
+        <div class="banda-acciones">
+          <label class="selector-mes">
+            <svg aria-hidden="true"><use href="img/iconos.svg#i-cal"/></svg>
+            <span class="sr">Mes</span>
+            <select id="mes"></select>
+            <svg aria-hidden="true" class="selector-chev"><use href="img/iconos.svg#i-chev"/></svg>
+          </label>
+          <button class="btn btn-claro" id="btn-guardar" type="button" disabled><svg aria-hidden="true"><use href="img/iconos.svg#i-check"/></svg>Guardar</button>
+        </div>
+      </div>
+    </section>
+
+    <div class="pagina sobre-banda">
+    <section class="panel fac-panel" aria-labelledby="fac-titulo">
+      <div class="fac-barra">
+        <div>
+          <h2 id="fac-titulo">Inversión diaria por cuenta</h2>
+          <p class="tenue">El valor por venta, los totales y el CPA se calculan solos. Enter baja a la fila siguiente y puedes pegar columnas desde Excel.</p>
+        </div>
+        <p class="fac-estado" id="estado" role="status"></p>
+      </div>
+      <div class="fac-scroll">
+        <table class="fac-tabla" id="tabla">
+          <thead id="thead"></thead>
+          <tbody id="tbody"></tbody>
+          <tfoot id="tfoot"></tfoot>
+        </table>
+      </div>
+    </section>
+    </div>
+  </main>
+
+  <script src="js/comun.js"></script>
+  <script src="js/facturacion.js"></script>
+  <div id="fin" hidden></div>
+</body>
+</html>

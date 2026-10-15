@@ -1,0 +1,14 @@
+fastapi==0.143.1
+uvicorn[standard]==0.54.0
+SQLAlchemy[asyncio]==2.1.4
+aiomysql==0.3.2
+PyMySQL==1.2.3
+# MySQL 8.4 autentica con caching_sha2_password: PyMySQL lo necesita.
+cryptography==50.0.2
+pypdf==6.20.1
+bcrypt==5.0.0
+PyJWT==2.15.1
+slowapi==0.1.10
+python-multipart==0.0.32
+python-dotenv==1.2.4
+tzdata==2026.5

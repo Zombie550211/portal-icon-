@@ -1,0 +1,10 @@
+# Unidad de usuario en ESTE PC: ~/.config/systemd/user/portal-respaldo.service
+# Ajusta la ruta del repo y las variables.
+[Unit]
+Description=Respaldo diario del portal de pagos (BD + PDF)
+
+[Service]
+Type=oneshot
+Environment=PORTAL_SSH=usuario@servidor
+Environment=PORTAL_SSH_KEY=%h/.ssh/id_ed25519
+ExecStart=/bin/bash %h/ruta/al/portal-pagos-google-ads/deploy/respaldo.sh

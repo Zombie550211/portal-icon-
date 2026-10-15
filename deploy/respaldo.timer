@@ -1,0 +1,15 @@
+# ~/.config/systemd/user/portal-respaldo.timer
+#   systemctl --user daemon-reload
+#   systemctl --user enable --now portal-respaldo.timer
+#   loginctl enable-linger $USER     # para que corra aunque no haya sesión abierta
+# Persistent=true: si el PC estaba apagado a esa hora, se hace al encenderlo.
+[Unit]
+Description=Respaldo diario del portal de pagos
+
+[Timer]
+OnCalendar=*-*-* 13:00
+Persistent=true
+RandomizedDelaySec=10min
+
+[Install]
+WantedBy=timers.target

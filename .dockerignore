@@ -1,0 +1,7 @@
+.venv
+.git
+.env
+datos_privados
+respaldos
+tests
+**/__pycache__

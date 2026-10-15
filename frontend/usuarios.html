@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Usuarios · Portal de pagos</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/portal.css">
+  <!-- No pinta hasta leer #fin (tras los scripts): la barra ya está puesta y la transición entre páginas la encuentra. -->
+  <link rel="expect" href="#fin" blocking="render">
+</head>
+<body class="cargando">
+  <main>
+    <section class="banda banda-chica">
+      <div class="banda-interior">
+        <div class="banda-texto">
+          <p class="banda-eyebrow"><svg aria-hidden="true"><use href="img/iconos.svg#i-shield"/></svg>Acceso</p>
+          <h1>Usuarios</h1>
+          <p class="banda-sub">Quién puede entrar al portal. Cada cambio queda en la auditoría.</p>
+        </div>
+      </div>
+    </section>
+
+    <div class="pagina sobre-banda usuarios-rejilla">
+      <section class="panel" aria-labelledby="lista-titulo">
+        <div class="panel-titulo">
+          <span class="bloque-icono indigo"><svg aria-hidden="true"><use href="img/iconos.svg#i-users"/></svg></span>
+          <div><h2 id="lista-titulo">Usuarios del portal</h2><p id="lista-resumen">Desactivar o cambiar la contraseña cierra todas las sesiones de ese usuario.</p></div>
+        </div>
+        <ul class="lista-usuarios" id="usuarios"></ul>
+      </section>
+
+      <section class="panel usuario-form-panel" aria-labelledby="nuevo-titulo">
+        <div class="panel-titulo">
+          <span class="bloque-icono verde"><svg aria-hidden="true"><use href="img/iconos.svg#i-plus"/></svg></span>
+          <div><h2 id="nuevo-titulo">Nuevo usuario</h2><p>Podrá entrar en cuanto lo crees.</p></div>
+        </div>
+        <form class="panel-cuerpo form-usuario" id="form-nuevo" novalidate>
+          <div class="campo"><label for="n-nombre">Nombre</label>
+            <div class="con-icono"><svg aria-hidden="true"><use href="img/iconos.svg#i-user"/></svg><input id="n-nombre" maxlength="150" autocomplete="off" placeholder="Ana Pérez" required></div></div>
+          <div class="campo"><label for="n-username">Usuario</label>
+            <div class="con-icono"><svg aria-hidden="true"><use href="img/iconos.svg#i-key"/></svg><input id="n-username" maxlength="150" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="ana" required></div></div>
+          <div class="campo"><label for="n-password">Contraseña <span class="tenue">(mín. 10 caracteres)</span></label>
+            <div class="con-icono"><svg aria-hidden="true"><use href="img/iconos.svg#i-lock"/></svg><input id="n-password" type="password" minlength="10" maxlength="72" autocomplete="new-password" required>
+              <button type="button" class="ver-clave" aria-label="Mostrar contraseña" aria-pressed="false"><svg aria-hidden="true"><use href="img/iconos.svg#i-eye"/></svg></button></div></div>
+          <fieldset class="roles">
+            <legend>Rol</legend>
+            <label class="rol-opcion"><input type="radio" name="n-rol" value="usuario" checked><strong>Usuario</strong><small>Sube y consulta recibos</small></label>
+            <label class="rol-opcion"><input type="radio" name="n-rol" value="admin"><strong>Admin</strong><small>Además concilia, lleva la facturación y gestiona usuarios</small></label>
+          </fieldset>
+          <p class="error-caja" id="n-error" role="alert" hidden></p>
+          <button class="btn btn-primario" type="submit" id="n-crear"><svg aria-hidden="true"><use href="img/iconos.svg#i-plus"/></svg>Crear usuario</button>
+        </form>
+      </section>
+    </div>
+  </main>
+
+  <dialog class="modal modal-chico" id="modal-password" aria-labelledby="mp-titulo">
+    <form method="dialog" id="form-password" novalidate>
+      <header class="modal-cabecera">
+        <div><h2 id="mp-titulo">Cambiar contraseña</h2><p class="tenue" id="mp-usuario"></p></div>
+        <button type="button" class="btn-icono" id="mp-cerrar" aria-label="Cerrar"><svg aria-hidden="true"><use href="img/iconos.svg#i-x"/></svg></button>
+      </header>
+      <div class="modal-cuerpo">
+        <div class="campo"><label for="mp-password">Nueva contraseña <span class="tenue">(mín. 10 caracteres)</span></label>
+          <div class="con-icono"><svg aria-hidden="true"><use href="img/iconos.svg#i-lock"/></svg><input id="mp-password" type="password" minlength="10" maxlength="72" autocomplete="new-password" required>
+            <button type="button" class="ver-clave" aria-label="Mostrar contraseña" aria-pressed="false"><svg aria-hidden="true"><use href="img/iconos.svg#i-eye"/></svg></button></div></div>
+        <p class="error-caja" id="mp-error" role="alert" hidden></p>
+      </div>
+      <footer class="modal-pie">
+        <div>
+          <button type="button" class="btn btn-secundario" id="mp-cancelar">Cancelar</button>
+          <button type="submit" class="btn btn-primario">Guardar</button>
+        </div>
+      </footer>
+    </form>
+  </dialog>
+
+  <script src="js/comun.js"></script>
+  <script src="js/usuarios.js"></script>
+  <div id="fin" hidden></div>
+</body>
+</html>

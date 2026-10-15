@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Recibos de Google Ads</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/portal.css">
+  <!-- No pinta hasta leer #fin (tras los scripts): la barra ya está puesta y la transición entre páginas la encuentra. -->
+  <link rel="expect" href="#fin" blocking="render">
+</head>
+<body class="cargando">
+  <main>
+    <section class="banda banda-chica">
+      <div class="banda-interior">
+        <div class="banda-texto">
+          <p class="banda-eyebrow"><svg aria-hidden="true"><use href="img/iconos.svg#i-doc"/></svg>Comprobantes</p>
+          <h1>Recibos de Google Ads</h1>
+          <p class="banda-sub">Sube los PDF, revisa lo que se leyó y concilia cada pago.</p>
+        </div>
+        <div class="banda-acciones">
+          <button class="btn btn-claro" id="btn-subir" type="button"><svg aria-hidden="true"><use href="img/iconos.svg#i-plus"/></svg>Subir recibos PDF</button>
+          <button class="btn btn-vidrio" id="btn-exportar" type="button"><svg aria-hidden="true"><use href="img/iconos.svg#i-export"/></svg>Exportar</button>
+          <input type="file" id="input-pdf" accept="application/pdf,.pdf" multiple hidden>
+        </div>
+      </div>
+    </section>
+
+    <div class="pagina sobre-banda">
+    <section class="kpis4 tres" aria-label="Resumen">
+      <article class="kpi4 indigo estatico">
+        <span class="kpi4-icono"><svg aria-hidden="true"><use href="img/iconos.svg#i-card"/></svg></span>
+        <span class="kpi4-etiqueta" id="kpi-mes-etiqueta">Total pagado este mes</span>
+        <span class="kpi4-valor" id="kpi-total">—</span>
+        <svg class="kpi4-fondo" aria-hidden="true"><use href="img/iconos.svg#i-card"/></svg>
+      </article>
+      <article class="kpi4 esmeralda estatico">
+        <span class="kpi4-icono"><svg aria-hidden="true"><use href="img/iconos.svg#i-doc"/></svg></span>
+        <span class="kpi4-etiqueta">Recibos registrados</span>
+        <span class="kpi4-valor" id="kpi-recibos">—</span>
+        <svg class="kpi4-fondo" aria-hidden="true"><use href="img/iconos.svg#i-doc"/></svg>
+      </article>
+      <article class="kpi4 ambar estatico">
+        <span class="kpi4-icono"><svg aria-hidden="true"><use href="img/iconos.svg#i-cal"/></svg></span>
+        <span class="kpi4-etiqueta">Último pago</span>
+        <span class="kpi4-valor" id="kpi-ultimo">—</span>
+        <svg class="kpi4-fondo" aria-hidden="true"><use href="img/iconos.svg#i-cal"/></svg>
+      </article>
+    </section>
+
+    <form class="filtros" id="filtros" role="search">
+      <div class="campo">
+        <label for="f-desde">Desde</label>
+        <input type="date" id="f-desde">
+      </div>
+      <div class="campo">
+        <label for="f-hasta">Hasta</label>
+        <input type="date" id="f-hasta">
+      </div>
+      <div class="campo">
+        <label for="f-cuenta">Cuenta</label>
+        <div class="select"><select id="f-cuenta"><option value="">Todas las cuentas</option></select><svg aria-hidden="true"><use href="img/iconos.svg#i-chev"/></svg></div>
+      </div>
+      <div class="campo">
+        <label for="f-q">Billing ID</label>
+        <div class="buscar"><svg aria-hidden="true"><use href="img/iconos.svg#i-search"/></svg><input type="search" id="f-q" placeholder="0000-0000-0000" maxlength="20" inputmode="numeric"></div>
+      </div>
+      <button class="btn btn-secundario" type="button" id="btn-limpiar">Limpiar</button>
+    </form>
+
+    <section class="panel historial">
+      <div class="panel-titulo">
+        <span class="bloque-icono indigo"><svg aria-hidden="true"><use href="img/iconos.svg#i-doc"/></svg></span>
+        <div><h2>Historial de recibos</h2><p>Agrupados por fecha de pago</p></div>
+      </div>
+      <div class="tabla-scroll">
+        <table class="tabla tarjetas">
+          <thead>
+            <tr>
+              <th>Cuenta</th><th>Billing ID</th><th class="num">Monto</th>
+              <th>Archivo</th><th>Acciones</th><th>Conciliación</th>
+            </tr>
+          </thead>
+          <tbody id="tabla-cuerpo"></tbody>
+        </table>
+      </div>
+      <p class="vacio" id="vacio" hidden>No hay recibos con estos filtros.</p>
+      <div class="historial-pie tenue" id="historial-pie" hidden></div>
+    </section>
+    </div>
+  </main>
+
+  <dialog class="modal" id="modal-subida" aria-labelledby="modal-titulo">
+    <form method="dialog" id="form-subida" novalidate>
+      <header class="modal-cabecera">
+        <div><h2 id="modal-titulo">Registrar recibos</h2><p class="tenue">Elige la cuenta de cada PDF y revisa los datos que se leyeron del recibo.</p></div>
+        <button type="button" class="btn-icono" id="modal-cerrar" aria-label="Cerrar"><svg aria-hidden="true"><use href="img/iconos.svg#i-x"/></svg></button>
+      </header>
+      <div class="modal-lista" id="modal-lista"></div>
+      <p class="modal-error" id="modal-error" role="alert" hidden></p>
+      <footer class="modal-pie">
+        <span class="tenue" id="modal-total" aria-live="polite"></span>
+        <div>
+          <button type="button" class="btn btn-secundario" id="modal-cancelar">Cancelar</button>
+          <button type="submit" class="btn btn-primario" id="modal-guardar" disabled>Guardar recibos</button>
+        </div>
+      </footer>
+    </form>
+  </dialog>
+
+  <script src="js/comun.js"></script>
+  <script src="js/recibos.js"></script>
+  <div id="fin" hidden></div>
+</body>
+</html>
