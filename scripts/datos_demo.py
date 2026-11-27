@@ -116,16 +116,17 @@ async def crear_facturacion(con, azar: random.Random, hoy: date) -> int:
             for cuenta in CUENTAS:
                 if azar.random() < .25:
                     continue  # no todas las cuentas invierten todos los días
-                ventas = azar.randrange(0, 7)
-                filas.append({"f": fecha, "c": cuenta.clave, "m": azar.randrange(40, 420) * 100 + azar.randrange(0, 100),
-                              "v": ventas, "a": db.ahora_utc(), "p": "demo-admin"})
-            puntos.append({"f": fecha, "pt": Decimal(azar.randrange(2, 30)) / 2, "a": db.ahora_utc(), "p": "demo-admin"})
+                filas.append({"f": fecha, "c": cuenta.clave, "m": azar.randrange(40, 1400) * 100 + azar.randrange(0, 100),
+                              "v": None, "a": db.ahora_utc(), "p": "demo-admin"})
+            # Como en producción: las ventas se anotan como total del día, no por cuenta.
+            puntos.append({"f": fecha, "pt": Decimal(azar.randrange(30, 80)) / 2, "v": azar.randrange(20, 60),
+                           "a": db.ahora_utc(), "p": "demo-admin"})
         await con.execute(text(
             "INSERT INTO facturacion_cuentas (fecha, cuenta, monto_centavos, ventas, actualizado, actualizado_por)"
             " VALUES (:f, :c, :m, :v, :a, :p)"), filas)
         await con.execute(text(
-            "INSERT INTO facturacion_puntos (fecha, puntos, actualizado, actualizado_por)"
-            " VALUES (:f, :pt, :a, :p)"), puntos)
+            "INSERT INTO facturacion_puntos (fecha, puntos, ventas, actualizado, actualizado_por)"
+            " VALUES (:f, :pt, :v, :a, :p)"), puntos)
         meses += 1
     return meses
 

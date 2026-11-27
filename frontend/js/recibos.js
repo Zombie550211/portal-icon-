@@ -167,7 +167,7 @@
 
   function tarjeta(item, i) {
     const sel = el('select', { id: `m-${i}-cuenta`, required: true }, el('option', { value: '', text: '¿A qué cuenta pertenece?' }));
-    for (const c of cuentas) sel.append(el('option', { value: c.clave, text: c.nombre }));
+    for (const c of cuentas) sel.append(el('option', { value: c.clave, text: c.id_google ? `${c.nombre} · ${c.id_google}` : c.nombre }));
 
     const quitar = el('button', { type: 'button', class: 'btn-icono', 'aria-label': `Quitar ${item.archivo.name}`, title: 'Quitar' }, icono('i-trash'));
     quitar.addEventListener('click', () => quitarItem(item));

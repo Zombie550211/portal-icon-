@@ -7,33 +7,23 @@
   <title>Usuarios · Portal de pagos</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&family=Inter:wght@500;600;700&display=swap" rel="stylesheet">
   <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="css/portal.css">
+  <link rel="stylesheet" href="css/tema-crm.css">
   <!-- No pinta hasta leer #fin (tras los scripts): la barra ya está puesta y la transición entre páginas la encuentra. -->
   <link rel="expect" href="#fin" blocking="render">
 </head>
 <body class="cargando">
   <main>
-    <section class="banda banda-chica">
-      <div class="banda-interior">
-        <div class="banda-texto">
-          <p class="banda-eyebrow"><svg aria-hidden="true"><use href="img/iconos.svg#i-shield"/></svg>Acceso</p>
-          <h1>Usuarios</h1>
-          <p class="banda-sub">Quién puede entrar al portal. Cada cambio queda en la auditoría.</p>
-        </div>
+    <header class="encabezado">
+      <div>
+        <h1>Usuarios</h1>
+        <p class="encabezado-sub">Quién puede entrar al portal. Cada cambio queda en la auditoría.</p>
       </div>
-    </section>
+    </header>
 
-    <div class="pagina sobre-banda usuarios-rejilla">
-      <section class="panel" aria-labelledby="lista-titulo">
-        <div class="panel-titulo">
-          <span class="bloque-icono indigo"><svg aria-hidden="true"><use href="img/iconos.svg#i-users"/></svg></span>
-          <div><h2 id="lista-titulo">Usuarios del portal</h2><p id="lista-resumen">Desactivar o cambiar la contraseña cierra todas las sesiones de ese usuario.</p></div>
-        </div>
-        <ul class="lista-usuarios" id="usuarios"></ul>
-      </section>
-
+    <div class="pagina usuarios-rejilla">
       <section class="panel usuario-form-panel" aria-labelledby="nuevo-titulo">
         <div class="panel-titulo">
           <span class="bloque-icono verde"><svg aria-hidden="true"><use href="img/iconos.svg#i-plus"/></svg></span>
@@ -56,6 +46,14 @@
           <button class="btn btn-primario" type="submit" id="n-crear"><svg aria-hidden="true"><use href="img/iconos.svg#i-plus"/></svg>Crear usuario</button>
         </form>
       </section>
+      <section class="panel" aria-labelledby="lista-titulo">
+        <div class="panel-titulo">
+          <span class="bloque-icono indigo"><svg aria-hidden="true"><use href="img/iconos.svg#i-users"/></svg></span>
+          <div><h2 id="lista-titulo">Usuarios del portal</h2><p id="lista-resumen">Desactivar o cambiar la contraseña cierra todas las sesiones de ese usuario.</p></div>
+        </div>
+        <ul class="lista-usuarios" id="usuarios"></ul>
+      </section>
+
     </div>
   </main>
 

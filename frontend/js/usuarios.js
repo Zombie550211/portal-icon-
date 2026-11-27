@@ -6,7 +6,7 @@
   let editando = null; // usuario al que se le cambia la contraseña
 
   // Mismos tonos que los KPI del inicio; cada usuario conserva el suyo (según su id).
-  const TONOS = [['#4338ca', '#818cf8'], ['#047857', '#34d399'], ['#b45309', '#fbbf24'], ['#be185d', '#f472b6'], ['#1d4ed8', '#60a5fa']];
+  const TONOS = [['#007098', '#30a0c8'], ['#005f82', '#4f9dbd'], ['#176e8d', '#6cbfe0'], ['#3a464e', '#62707a'], ['#15803d', '#16a34a']];
   const iniciales = (nombre) => String(nombre || '?').trim().split(/\s+/).slice(0, 2).map((p) => p[0]).join('').toUpperCase();
 
   async function cargar() {

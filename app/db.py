@@ -63,7 +63,8 @@ TABLAS: dict[str, tuple[str, dict[str, str]]] = {
         "conciliado_por": "VARCHAR(150) NULL",
         "conciliado_en": "DATETIME NULL",
     }),
-    # Facturación: lo que se anota a mano por día y cuenta (monto y ventas) y los puntos del día.
+    # Facturación: lo que se anota a mano por día y cuenta (monto y ventas), y por día
+    # (facturacion_puntos) los puntos y el total de ventas del día.
     "facturacion_cuentas": ("""
         CREATE TABLE IF NOT EXISTS facturacion_cuentas (
             fecha           DATE         NOT NULL,
@@ -77,9 +78,27 @@ TABLAS: dict[str, tuple[str, dict[str, str]]] = {
     "facturacion_puntos": ("""
         CREATE TABLE IF NOT EXISTS facturacion_puntos (
             fecha           DATE          NOT NULL PRIMARY KEY,
-            puntos          DECIMAL(10,2) NOT NULL,
+            puntos          DECIMAL(10,2) NULL,
+            ventas          INT           NULL,
             actualizado     DATETIME      NOT NULL,
             actualizado_por VARCHAR(150)  NOT NULL
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci""", {
+        "ventas": "INT NULL",
+    }),
+    # Gasto mensual por cuenta según el informe de Google Ads (PDF). Solo informativo: se muestra
+    # junto a lo anotado en Facturación, no lo sustituye.
+    "gasto_mensual": ("""
+        CREATE TABLE IF NOT EXISTS gasto_mensual (
+            mes             CHAR(7)       NOT NULL,
+            cuenta          VARCHAR(40)   NOT NULL,
+            monto_centavos  BIGINT        NOT NULL DEFAULT 0,
+            clics           INT           NULL,
+            impresiones     INT           NULL,
+            conversiones    DECIMAL(12,2) NULL,
+            fuente          VARCHAR(160)  NULL,
+            actualizado     DATETIME      NOT NULL,
+            actualizado_por VARCHAR(150)  NOT NULL,
+            PRIMARY KEY (mes, cuenta)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci""", {}),
     "portal_auditoria": ("""
         CREATE TABLE IF NOT EXISTS portal_auditoria (

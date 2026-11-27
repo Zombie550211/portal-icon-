@@ -19,6 +19,7 @@ class Cuenta(NamedTuple):
     clave: str
     nombre: str
     color: str
+    id_google: str = ""   # ID de la cuenta en Google Ads (000-000-0000), opcional
 
 
 # Colores validados para distinguirse entre sí (también con daltonismo), en este orden:
@@ -26,12 +27,10 @@ class Cuenta(NamedTuple):
 #   #e87ba4 magenta · #008300 verde · #6250d6 violeta · #e34948 rojo
 # Asígnalos en ese orden; no inventes tonos nuevos (dos azules parecidos no se distinguen en la dona).
 
-# Sustituir por la lista de cuentas reales de la empresa ({{LISTA_CUENTAS}}).
 CUENTAS: tuple[Cuenta, ...] = (
-    Cuenta("principal", "Cuenta principal", "#2a78d6"),
-    Cuenta("secundaria", "Cuenta secundaria", "#eb6834"),
-    Cuenta("lineas", "Líneas", "#1baf7a"),
-    Cuenta("marca", "Marca", "#eda100"),
+    Cuenta("alexis", "Alexis", "#2a78d6", "157-012-9893"),       # USAgroup en Google Ads
+    Cuenta("tito", "Tito", "#eb6834", "353-161-7899"),           # Bamo connect llc
+    Cuenta("wireless", "Wireless", "#1baf7a", "345-100-9893"),   # BAMO LINEA
 )
 
 POR_CLAVE = {c.clave: c for c in CUENTAS}

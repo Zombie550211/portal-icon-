@@ -7,55 +7,80 @@
   <title>Facturación</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&family=Inter:wght@500;600;700&display=swap" rel="stylesheet">
   <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="css/portal.css">
+  <link rel="stylesheet" href="css/tema-crm.css">
   <!-- No pinta hasta leer #fin (tras los scripts): la barra ya está puesta y la transición entre páginas la encuentra. -->
   <link rel="expect" href="#fin" blocking="render">
 </head>
 <body class="cargando">
   <main>
-    <section class="banda banda-chica">
-      <div class="banda-interior">
-        <div class="banda-texto">
-          <p class="banda-eyebrow"><svg aria-hidden="true"><use href="img/iconos.svg#i-table"/></svg>Control de gastos</p>
-          <h1>Facturación</h1>
-          <p class="banda-sub">Monto y ventas de cada cuenta, día a día.</p>
-        </div>
-        <div class="banda-acciones">
-          <label class="selector-mes">
-            <svg aria-hidden="true"><use href="img/iconos.svg#i-cal"/></svg>
-            <span class="sr">Mes</span>
-            <select id="mes"></select>
-            <svg aria-hidden="true" class="selector-chev"><use href="img/iconos.svg#i-chev"/></svg>
-          </label>
-          <button class="btn btn-claro" id="btn-guardar" type="button" disabled><svg aria-hidden="true"><use href="img/iconos.svg#i-check"/></svg>Guardar</button>
-        </div>
+    <header class="encabezado">
+      <div>
+        <h1>Facturación</h1>
+        <p class="encabezado-sub">Monto y ventas de cada cuenta, día a día.</p>
       </div>
-    </section>
+      <div class="encabezado-acciones">
+        <label class="selector-mes">
+          <svg aria-hidden="true"><use href="img/iconos.svg#i-cal"/></svg>
+          <span class="sr">Mes</span>
+          <select id="mes"></select>
+          <svg aria-hidden="true" class="selector-chev"><use href="img/iconos.svg#i-chev"/></svg>
+        </label>
+      </div>
+    </header>
 
-    <div class="pagina sobre-banda">
-    <section class="panel fac-panel" aria-labelledby="fac-titulo">
-      <div class="fac-barra">
-        <div>
-          <h2 id="fac-titulo">Inversión diaria por cuenta</h2>
-          <p class="tenue">El valor por venta, los totales y el CPA se calculan solos. Enter baja a la fila siguiente y puedes pegar columnas desde Excel.</p>
+    <div class="pagina">
+      <div class="fac-arriba">
+        <section class="panel fac-grafico" aria-labelledby="graf-titulo">
+          <header class="fac-grafico-cabecera">
+            <h2 id="graf-titulo">Facturado por día</h2>
+            <ul class="fac-cuentas fac-vinetas" id="fac-cuentas" aria-label="Total del mes y lo facturado por cuenta"></ul>
+          </header>
+          <div class="fac-area" id="fac-area" role="img" aria-label="Facturado de cada día por cuenta y acumulado del mes"></div>
+        </section>
+        <!-- Cuatro indicadores del mes; los pinta facturacion.js y se recalculan al editar. -->
+        <section class="fac-tiles" id="fac-tiles" aria-label="Indicadores del mes"></section>
+      </div>
+
+      <section class="panel fac-panel" aria-labelledby="fac-titulo">
+        <div class="fac-barra">
+          <div>
+            <h2 id="fac-titulo">Inversión diaria por cuenta</h2>
+            <p class="fac-estado" id="estado" role="status"></p>
+          </div>
+          <div class="fac-filtros" role="search">
+            <div class="select"><label class="sr" for="f-mes">Mes</label>
+              <select id="f-mes" title="Mes de la tabla"></select><svg aria-hidden="true"><use href="img/iconos.svg#i-chev"/></svg></div>
+            <div class="buscar"><svg aria-hidden="true"><use href="img/iconos.svg#i-search"/></svg>
+              <label class="sr" for="f-dia">Buscar día</label>
+              <input type="search" id="f-dia" placeholder="Buscar día" title="Número del día (15) o día de la semana (lun)" maxlength="10" autocomplete="off"></div>
+            <div class="select"><label class="sr" for="f-cuenta">Cuenta</label>
+              <select id="f-cuenta"><option value="">Todas las cuentas</option></select><svg aria-hidden="true"><use href="img/iconos.svg#i-chev"/></svg></div>
+            <div class="select"><label class="sr" for="f-dias">Días</label>
+              <select id="f-dias">
+                <option value="">Todos los días</option>
+                <option value="con">Con registros</option>
+                <option value="sin">Sin registros</option>
+              </select><svg aria-hidden="true"><use href="img/iconos.svg#i-chev"/></svg></div>
+          </div>
         </div>
-        <p class="fac-estado" id="estado" role="status"></p>
-      </div>
-      <div class="fac-scroll">
-        <table class="fac-tabla" id="tabla">
-          <thead id="thead"></thead>
-          <tbody id="tbody"></tbody>
-          <tfoot id="tfoot"></tfoot>
-        </table>
-      </div>
-    </section>
+        <p class="fac-ayuda tenue">Cada dato se guarda solo al salir de la celda. El valor por venta, los totales y el CPA se calculan solos. Enter baja a la fila siguiente y puedes pegar columnas desde Excel.</p>
+        <div class="fac-scroll">
+          <table class="fac-tabla" id="tabla">
+            <thead id="thead"></thead>
+            <tbody id="tbody"></tbody>
+            <tfoot id="tfoot"></tfoot>
+          </table>
+        </div>
+        <p class="vacio" id="fac-vacio" hidden>Ningún día coincide con el filtro.</p>
+      </section>
     </div>
   </main>
 
   <script src="js/comun.js"></script>
-  <script src="js/facturacion.js"></script>
+  <script src="js/facturacion.js?v=20261127e"></script>
   <div id="fin" hidden></div>
 </body>
 </html>

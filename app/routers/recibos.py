@@ -170,73 +170,97 @@ def _rango_mes(mes: str | None) -> tuple[date, date]:
     return inicio, siguiente
 
 
+def _sumar_meses(inicio: date, n: int) -> date:
+    m = inicio.year * 12 + inicio.month - 1 + n
+    return date(m // 12, m % 12 + 1, 1)
+
+
 @router.get("/panel")
 async def panel(mes: str | None = Query(None, max_length=7), _: dict = Depends(con_sesion)):
-    """Todo lo que necesita la página de inicio para un mes, en una sola llamada."""
+    """Todo lo que necesita la página de inicio para un mes, en una sola llamada.
+
+    La inversión, las ventas y los puntos salen de la tabla de facturación (lo que se anota
+    a mano cada día); la conciliación y la revisión de datos, de los recibos PDF."""
+    from app.routers.facturacion import dias_mes  # aquí para evitar el import circular
+
+
     inicio, siguiente = _rango_mes(mes)
-    anterior = (inicio.replace(year=inicio.year - 1, month=12) if inicio.month == 1
-                else inicio.replace(month=inicio.month - 1))
+    anterior = _sumar_meses(inicio, -1)
     rango = {"i": inicio, "s": siguiente}
     async with db.engine.connect() as con:
+        dias = await dias_mes(con, inicio, siguiente)
+        dias_ant = await dias_mes(con, anterior, inicio)
         t = (await con.execute(text(
             "SELECT COALESCE(SUM(monto_centavos), 0) AS total, COUNT(*) AS recibos,"
-            " COUNT(DISTINCT fecha_pago) AS dias, MIN(fecha_pago) AS primero, MAX(fecha_pago) AS ultimo,"
             " COALESCE(SUM(CASE WHEN conciliado = 1 THEN monto_centavos END), 0) AS conc_total,"
             " COALESCE(SUM(conciliado = 1), 0) AS conc_recibos,"
             " COALESCE(SUM(billing_id IS NULL), 0) AS sin_billing,"
             " COALESCE(SUM(metodo_pago IS NULL), 0) AS sin_metodo"
             " FROM recibos_google WHERE fecha_pago >= :i AND fecha_pago < :s"), rango)).mappings().one()
-        total_anterior = (await con.execute(text(
-            "SELECT COALESCE(SUM(monto_centavos), 0) FROM recibos_google"
-            " WHERE fecha_pago >= :a AND fecha_pago < :i"), {"a": anterior, "i": inicio})).scalar_one()
-        por_cuenta = (await con.execute(text(
-            "SELECT cuenta, SUM(monto_centavos) AS total, COUNT(*) AS recibos FROM recibos_google"
-            " WHERE fecha_pago >= :i AND fecha_pago < :s GROUP BY cuenta ORDER BY total DESC"),
-            rango)).mappings().all()
-        por_dia = (await con.execute(text(
-            "SELECT fecha_pago, SUM(monto_centavos) AS total, COUNT(*) AS recibos FROM recibos_google"
-            " WHERE fecha_pago >= :i AND fecha_pago < :s GROUP BY fecha_pago ORDER BY fecha_pago"),
-            rango)).mappings().all()
-        por_dia_anterior = (await con.execute(text(
-            "SELECT fecha_pago, SUM(monto_centavos) AS total FROM recibos_google"
-            " WHERE fecha_pago >= :a AND fecha_pago < :i GROUP BY fecha_pago ORDER BY fecha_pago"),
-            {"a": anterior, "i": inicio})).mappings().all()
-        ultimo_dia = None
-        if t["ultimo"]:
-            u = (await con.execute(text(
-                "SELECT SUM(monto_centavos) AS total, COUNT(*) AS recibos, COUNT(DISTINCT cuenta) AS cuentas"
-                " FROM recibos_google WHERE fecha_pago = :f"), {"f": t["ultimo"]})).mappings().one()
-            ultimo_dia = {"fecha": t["ultimo"].isoformat(), "total_centavos": int(u["total"]),
-                          "recibos": int(u["recibos"]), "cuentas": int(u["cuentas"])}
-        meses = [f"{f[0]:04d}-{f[1]:02d}" for f in await con.execute(text(
-            "SELECT DISTINCT YEAR(fecha_pago), MONTH(fecha_pago) FROM recibos_google"
-            " ORDER BY 1 DESC, 2 DESC LIMIT 36"))]
-        actualizado = (await con.execute(text("SELECT MAX(creado) FROM recibos_google"))).scalar()
+        # Ventas e inversión de los 12 meses que terminan en el mes elegido (para la gráfica).
+        desde = _sumar_meses(inicio, -11)
+        todos = await dias_mes(con, desde, siguiente)
+        meses = [f"{int(f[0]):04d}-{int(f[1]):02d}" for f in await con.execute(text(
+            "SELECT DISTINCT YEAR(fecha), MONTH(fecha) FROM facturacion_cuentas"
+            " UNION SELECT DISTINCT YEAR(fecha), MONTH(fecha) FROM facturacion_puntos"
+            " UNION SELECT DISTINCT YEAR(fecha_pago), MONTH(fecha_pago) FROM recibos_google"))]
+        actualizado = (await con.execute(text(
+            "SELECT MAX(a) FROM (SELECT MAX(actualizado) AS a FROM facturacion_cuentas"
+            " UNION ALL SELECT MAX(actualizado) FROM facturacion_puntos"
+            " UNION ALL SELECT MAX(creado) FROM recibos_google) t"))).scalar()
 
+    ventas_mensuales = []
+    for i in range(12):
+        m = _sumar_meses(desde, i)
+        del_mes = [d for f, d in todos.items() if (f.year, f.month) == (m.year, m.month)]
+        ventas_mensuales.append({"mes": m.strftime("%Y-%m"), "ventas": sum(d["ventas"] for d in del_mes),
+                                 "inversion_centavos": sum(d["monto_centavos"] for d in del_mes)})
+
+    con_registros = {f: d for f, d in dias.items() if d["monto_centavos"] or d["ventas"]}
+    total = sum(d["monto_centavos"] for d in dias.values())
+    ventas = sum(d["ventas"] for d in dias.values())
+    puntos = sum((d["puntos"] for d in dias.values()), Decimal(0))
+    por_cuenta: dict[str, dict] = {}
+    for d in dias.values():
+        for clave, c in d["cuentas"].items():
+            if c["monto_centavos"]:
+                pc = por_cuenta.setdefault(clave, {"cuenta": clave, "total_centavos": 0, "dias": 0})
+                pc["total_centavos"] += c["monto_centavos"]
+                pc["dias"] += 1
+    total_anterior = sum(d["monto_centavos"] for d in dias_ant.values())
+    ultimo_dia = None
+    if con_registros:
+        f, d = max(con_registros.items())
+        ultimo_dia = {"fecha": f.isoformat(), "total_centavos": d["monto_centavos"], "ventas": d["ventas"],
+                      "cuentas": sum(1 for c in d["cuentas"].values() if c["monto_centavos"])}
+    recibos, conc = int(t["recibos"]), int(t["conc_total"])
     actual = hoy().strftime("%Y-%m")
-    if actual not in meses:
-        meses.insert(0, actual)
-    total, recibos = int(t["total"]), int(t["recibos"])
     return {
-        "mes": inicio.strftime("%Y-%m"), "meses": sorted(set(meses), reverse=True), "hoy": hoy().isoformat(),
-        "total_centavos": total, "recibos": recibos, "dias_con_pagos": int(t["dias"]),
-        "promedio_centavos": total // recibos if recibos else 0,
-        "total_mes_anterior_centavos": int(total_anterior),
-        "primer_pago": t["primero"].isoformat() if t["primero"] else None,
-        "ultimo_pago": t["ultimo"].isoformat() if t["ultimo"] else None,
+        "mes": inicio.strftime("%Y-%m"),
+        # Los 12 meses del año en curso siempre están en el selector, tengan datos o no.
+        "meses": sorted(set(meses) | {f"{hoy().year}-{n:02d}" for n in range(1, 13)} | {inicio.strftime("%Y-%m")},
+                        reverse=True)[:48],
+        "hoy": hoy().isoformat(),
+        "total_centavos": total, "recibos": recibos, "recibos_total_centavos": int(t["total"]),
+        "ventas": ventas, "dias_con_registros": len(con_registros),
+        "costo_por_venta_centavos": round(total / ventas) if ventas else 0,
+        "puntos": f"{puntos:.2f}",
+        "cpa_puntos_centavos": round(total / puntos) if puntos else 0,
+        "total_mes_anterior_centavos": total_anterior,
+        "primer_pago": min(con_registros).isoformat() if con_registros else None,
+        "ultimo_pago": max(con_registros).isoformat() if con_registros else None,
         "conciliacion": {
-            "conciliado_centavos": int(t["conc_total"]), "conciliado_recibos": int(t["conc_recibos"]),
-            "pendiente_centavos": total - int(t["conc_total"]),
+            "conciliado_centavos": conc, "conciliado_recibos": int(t["conc_recibos"]),
+            "pendiente_centavos": int(t["total"]) - conc,
             "pendiente_recibos": recibos - int(t["conc_recibos"]),
         },
-        "por_cuenta": [{"cuenta": f["cuenta"], "total_centavos": int(f["total"]),
-                        "recibos": int(f["recibos"])} for f in por_cuenta],
-        "por_dia": [{"fecha": f["fecha_pago"].isoformat(), "total_centavos": int(f["total"]),
-                     "recibos": int(f["recibos"])} for f in por_dia],
+        "por_cuenta": sorted(por_cuenta.values(), key=lambda c: -c["total_centavos"]),
+        "por_dia": [{"fecha": f.isoformat(), "total_centavos": d["monto_centavos"]} for f, d in dias.items()],
         "mes_anterior": anterior.strftime("%Y-%m"),
-        "por_dia_anterior": [{"fecha": f["fecha_pago"].isoformat(), "total_centavos": int(f["total"])}
-                             for f in por_dia_anterior],
+        "por_dia_anterior": [{"fecha": f.isoformat(), "total_centavos": d["monto_centavos"]}
+                             for f, d in dias_ant.items()],
         "ultimo_dia": ultimo_dia,
+        "ventas_mensuales": ventas_mensuales,
         "revision": {"sin_billing": int(t["sin_billing"]), "sin_metodo": int(t["sin_metodo"])},
         "actualizado": actualizado.isoformat() + "Z" if actualizado else None,
     }

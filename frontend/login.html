@@ -7,52 +7,41 @@
   <title>Entrar · Portal de pagos</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="css/portal.css">
+  <!-- Mismo diseño que el login del CRM (CRM_CONNECTING/frontend/css/paginas/login.css) -->
+  <link rel="stylesheet" href="css/tema-crm.css">
 </head>
 <body>
-  <main class="login">
-    <section class="login-lado">
-      <div class="lateral-marca">
-        <span class="marca-icono"><svg aria-hidden="true"><use href="img/iconos.svg#i-doc"/></svg></span>
-        <span><strong id="empresa">Portal de pagos</strong><small>Pagos de Google Ads</small></span>
-      </div>
-      <div>
-        <h2>Cada pago a Google Ads, con su comprobante y en orden.</h2>
-        <p class="login-intro">Sube los recibos en PDF, el portal lee sus datos y tú solo revisas.</p>
-        <img class="login-ilustracion" src="img/ilustracion.svg" alt="" width="440" height="230">
-      </div>
-      <div>
-        <ul class="login-puntos">
-          <li><svg aria-hidden="true"><use href="img/iconos.svg#i-check"/></svg>Lectura automática del monto, la fecha y el Billing ID</li>
-          <li><svg aria-hidden="true"><use href="img/iconos.svg#i-check"/></svg>Conciliación con la tarjeta, recibo por recibo</li>
-          <li><svg aria-hidden="true"><use href="img/iconos.svg#i-check"/></svg>Exportación lista para Excel</li>
-        </ul>
-      </div>
+  <main class="login-crm">
+    <section class="stage">
+      <img class="stage-logo" src="img/logo-bamo-blanco.png" alt="Bamo Connect" width="459" height="198">
     </section>
-    <section class="login-form">
-      <form class="login-caja" id="form-login" novalidate>
-        <div class="login-saludo">
-          <span class="bloque-icono indigo"><svg aria-hidden="true"><use href="img/iconos.svg#i-lock"/></svg></span>
-          <h1>Iniciar sesión</h1>
-          <p class="tenue">Entra con el usuario que te dio el administrador.</p>
-        </div>
-        <div class="campo">
-          <label for="username">Usuario</label>
-          <div class="con-icono"><svg aria-hidden="true"><use href="img/iconos.svg#i-user"/></svg>
-            <input id="username" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="150" required autofocus></div>
-        </div>
-        <div class="campo">
-          <label for="password">Contraseña</label>
-          <div class="con-icono"><svg aria-hidden="true"><use href="img/iconos.svg#i-lock"/></svg>
-            <input id="password" name="password" type="password" autocomplete="current-password" maxlength="200" required>
-            <button type="button" class="ver-clave" aria-label="Mostrar contraseña" aria-pressed="false"><svg aria-hidden="true"><use href="img/iconos.svg#i-eye"/></svg></button></div>
-        </div>
-        <p class="error-caja" id="error" role="alert" hidden></p>
-        <button class="btn btn-primario" type="submit" id="entrar"><span>Entrar</span><svg aria-hidden="true"><use href="img/iconos.svg#i-arrow"/></svg></button>
+
+    <section class="form-side">
+      <div class="form-inner">
+        <div class="form-crest"><svg aria-hidden="true"><use href="img/iconos.svg#i-doc"/></svg></div>
+        <h1 class="panel-title">Portal de pagos</h1>
+        <p class="panel-sub">Recibos y facturación de Google Ads<span class="sr"> · <strong id="empresa">Portal de pagos</strong></span>. Ingresa tus credenciales para continuar.</p>
+
+        <form id="form-login" novalidate>
+          <p class="error-caja" id="error" role="alert" hidden></p>
+          <div class="field">
+            <label class="field-label" for="username">Usuario</label>
+            <div class="con-icono"><svg aria-hidden="true"><use href="img/iconos.svg#i-user"/></svg>
+              <input class="ctrl" id="username" name="username" placeholder="Tu nombre de usuario" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="150" required autofocus></div>
+          </div>
+          <div class="field">
+            <label class="field-label" for="password">Contraseña</label>
+            <div class="con-icono"><svg aria-hidden="true"><use href="img/iconos.svg#i-lock"/></svg>
+              <input class="ctrl" id="password" name="password" type="password" placeholder="Ingresa tu contraseña" autocomplete="current-password" maxlength="200" required>
+              <button type="button" class="ver-clave" aria-label="Mostrar contraseña" aria-pressed="false"><svg aria-hidden="true"><use href="img/iconos.svg#i-eye"/></svg></button></div>
+          </div>
+          <button class="btn-submit" type="submit" id="entrar"><span>Entrar</span><svg aria-hidden="true"><use href="img/iconos.svg#i-arrow"/></svg></button>
+        </form>
         <p class="login-legal">Acceso solo para personal autorizado.</p>
-      </form>
+      </div>
     </section>
   </main>
   <script src="js/comun.js"></script>

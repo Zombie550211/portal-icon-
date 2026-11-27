@@ -138,53 +138,50 @@
   const iniciales = (nombre) => String(nombre || '?').trim().split(/\s+/).slice(0, 2)
     .map((p) => p[0]).join('').toUpperCase();
 
-  /** Barra superior. En el móvil los enlaces y el usuario van en un menú de hamburguesa. */
+  /** Cabecera del CRM dentro de la hoja: logo, pestañas y avatar con su menú (cerrar sesión).
+      En el móvil las pestañas bajan a una segunda fila con nombres cortos. */
   function pintarNav(yo) {
     const actual = paginaActual();
-    const enlaces = [['index.html', 'i-home', 'Inicio'], ['recibos.html', 'i-doc', 'Recibos de Google Ads']];
-    if (yo.rol === 'admin') enlaces.push(['facturacion.html', 'i-table', 'Facturación'], ['usuarios.html', 'i-users', 'Usuarios']);
+    const enlaces = [['index.html', 'i-home', 'Inicio', 'Inicio'], ['recibos.html', 'i-doc', 'Recibos de Google Ads', 'Recibos']];
+    if (yo.rol === 'admin') enlaces.push(['facturacion.html', 'i-table', 'Facturación', 'Facturación'], ['usuarios.html', 'i-users', 'Usuarios', 'Usuarios']);
 
-    const salir = el('button', { class: 'barra-salir', type: 'button', title: 'Cerrar sesión' },
-      icono('i-out'), el('span', { text: 'Cerrar sesión' }));
+    const salir = el('button', { class: 'cuenta-salir', type: 'button' }, icono('i-out'), el('span', { text: 'Cerrar sesión' }));
     salir.addEventListener('click', async () => {
       guardarYo(null);
       try { await api('api/auth/logout', { method: 'POST' }); } finally { window.location.href = 'login.html'; }
     });
 
-    const boton = el('button', { class: 'barra-boton', type: 'button', 'aria-controls': 'barra-menu',
-      'aria-expanded': 'false', 'aria-label': 'Abrir menú' }, icono('i-menu'));
-    const barra = el('header', { class: 'barra' },
-      el('div', { class: 'barra-interior' },
-        el('a', { class: 'barra-marca', href: 'index.html' },
-          el('span', { class: 'marca-icono' }, icono('i-doc')),
-          el('span', {}, el('strong', { text: yo.empresa }), el('small', { text: 'Pagos de Google Ads' }))),
-        boton,
-        el('div', { class: 'barra-menu', id: 'barra-menu' },
-          el('nav', { class: 'barra-enlaces', 'aria-label': 'Principal' }, ...enlaces.map(([href, ico, texto]) =>
-            el('a', { href, 'aria-current': href === actual ? 'page' : null },
-              // Fondo de la pestaña activa: es lo que se desliza de una pestaña a otra al navegar.
-              href === actual ? el('span', { class: 'pestana-fondo', 'aria-hidden': 'true' }) : null,
-              icono(ico), el('span', { text: texto })))),
-          el('div', { class: 'barra-usuario' },
-            el('span', { class: 'avatar', 'aria-hidden': 'true', text: iniciales(yo.nombre) }),
-            el('span', { class: 'barra-quien' }, el('strong', { text: yo.nombre }), el('small', { text: yo.rol })),
-            salir))));
+    const boton = el('button', { class: 'cuenta-btn', type: 'button', 'aria-haspopup': 'true', 'aria-expanded': 'false',
+      'aria-controls': 'cuenta-menu', 'aria-label': 'Mi cuenta' },
+      el('span', { class: 'avatar', 'aria-hidden': 'true', text: iniciales(yo.nombre) }), icono('i-chev'));
+    const menu = el('div', { class: 'cuenta-menu', id: 'cuenta-menu', hidden: true },
+      el('div', { class: 'cuenta-quien' }, el('strong', { text: yo.nombre }), el('small', { text: yo.rol })),
+      salir);
+    const cuenta = el('div', { class: 'cuenta' }, boton, menu);
 
-    const abrir = (si) => {
-      barra.classList.toggle('abierta', si);
-      boton.setAttribute('aria-expanded', String(si));
-      boton.setAttribute('aria-label', si ? 'Cerrar menú' : 'Abrir menú');
-      boton.firstChild.firstChild.setAttribute('href', `img/iconos.svg#${si ? 'i-x' : 'i-menu'}`);
-    };
-    boton.addEventListener('click', () => abrir(!barra.classList.contains('abierta')));
-    document.addEventListener('click', (e) => { if (!barra.contains(e.target)) abrir(false); });
+    const barra = el('header', { class: 'barra' },
+      el('a', { class: 'barra-marca', href: 'index.html' },
+        el('img', { class: 'marca-logo', src: 'img/logo-bamo.png', alt: yo.empresa, width: '459', height: '198' })),
+      el('nav', { class: 'tn', 'aria-label': 'Principal' }, ...enlaces.map(([href, ico, largo, corto]) =>
+        el('a', { class: 'tn-btn', href, 'aria-current': href === actual ? 'page' : null },
+          icono(ico), el('span', { class: 'tn-largo', text: largo }), el('span', { class: 'tn-corto', text: corto })))),
+      cuenta);
+
+    const abrir = (si) => { boton.setAttribute('aria-expanded', String(si)); menu.hidden = !si; };
+    boton.addEventListener('click', () => abrir(menu.hidden));
+    document.addEventListener('click', (e) => { if (!cuenta.contains(e.target)) abrir(false); });
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && barra.classList.contains('abierta')) { abrir(false); boton.focus(); }
+      if (e.key === 'Escape' && !menu.hidden) { abrir(false); boton.focus(); }
     });
-    window.matchMedia('(min-width: 901px)').addEventListener('change', (m) => { if (m.matches) abrir(false); });
+
+    // El saludo de bienvenida (inicio) va en la cabecera, junto al avatar.
+    const saludo = $('#saludo');
+    if (saludo) { saludo.className = 'barra-saludo'; barra.insertBefore(saludo, cuenta); }
 
     $('.barra')?.remove();
-    document.body.prepend(barra);
+    const hoja = $('main');
+    hoja.classList.add('hoja');
+    hoja.prepend(barra);
     document.body.classList.add('con-barra');
   }
 

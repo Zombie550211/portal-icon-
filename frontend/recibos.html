@@ -7,76 +7,66 @@
   <title>Recibos de Google Ads</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&family=Inter:wght@500;600;700&display=swap" rel="stylesheet">
   <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="css/portal.css">
+  <link rel="stylesheet" href="css/tema-crm.css">
   <!-- No pinta hasta leer #fin (tras los scripts): la barra ya está puesta y la transición entre páginas la encuentra. -->
   <link rel="expect" href="#fin" blocking="render">
 </head>
 <body class="cargando">
   <main>
-    <section class="banda banda-chica">
-      <div class="banda-interior">
-        <div class="banda-texto">
-          <p class="banda-eyebrow"><svg aria-hidden="true"><use href="img/iconos.svg#i-doc"/></svg>Comprobantes</p>
-          <h1>Recibos de Google Ads</h1>
-          <p class="banda-sub">Sube los PDF, revisa lo que se leyó y concilia cada pago.</p>
-        </div>
-        <div class="banda-acciones">
-          <button class="btn btn-claro" id="btn-subir" type="button"><svg aria-hidden="true"><use href="img/iconos.svg#i-plus"/></svg>Subir recibos PDF</button>
-          <button class="btn btn-vidrio" id="btn-exportar" type="button"><svg aria-hidden="true"><use href="img/iconos.svg#i-export"/></svg>Exportar</button>
-          <input type="file" id="input-pdf" accept="application/pdf,.pdf" multiple hidden>
-        </div>
+    <header class="encabezado">
+      <div>
+        <h1>Recibos de Google Ads</h1>
+        <p class="encabezado-sub">Sube los PDF, revisa lo que se leyó y concilia cada pago.</p>
+      </div>
+      <div class="encabezado-acciones">
+        <button class="btn btn-secundario" id="btn-exportar" type="button"><svg aria-hidden="true"><use href="img/iconos.svg#i-export"/></svg>Exportar</button>
+        <button class="btn btn-claro" id="btn-subir" type="button"><svg aria-hidden="true"><use href="img/iconos.svg#i-plus"/></svg>Subir recibos PDF</button>
+        <input type="file" id="input-pdf" accept="application/pdf,.pdf" multiple hidden>
+      </div>
+    </header>
+
+    <div class="pagina">
+    <section class="cifras cifras-linea" aria-label="Resumen">
+      <div class="cifra principal">
+        <span class="cifra-etiqueta" id="kpi-mes-etiqueta">Total pagado este mes</span>
+        <span class="cifra-valor" id="kpi-total">—</span>
+      </div>
+      <div class="cifra">
+        <span class="cifra-etiqueta">Recibos registrados</span>
+        <span class="cifra-valor" id="kpi-recibos">—</span>
+      </div>
+      <div class="cifra">
+        <span class="cifra-etiqueta">Último pago</span>
+        <span class="cifra-valor" id="kpi-ultimo">—</span>
       </div>
     </section>
-
-    <div class="pagina sobre-banda">
-    <section class="kpis4 tres" aria-label="Resumen">
-      <article class="kpi4 indigo estatico">
-        <span class="kpi4-icono"><svg aria-hidden="true"><use href="img/iconos.svg#i-card"/></svg></span>
-        <span class="kpi4-etiqueta" id="kpi-mes-etiqueta">Total pagado este mes</span>
-        <span class="kpi4-valor" id="kpi-total">—</span>
-        <svg class="kpi4-fondo" aria-hidden="true"><use href="img/iconos.svg#i-card"/></svg>
-      </article>
-      <article class="kpi4 esmeralda estatico">
-        <span class="kpi4-icono"><svg aria-hidden="true"><use href="img/iconos.svg#i-doc"/></svg></span>
-        <span class="kpi4-etiqueta">Recibos registrados</span>
-        <span class="kpi4-valor" id="kpi-recibos">—</span>
-        <svg class="kpi4-fondo" aria-hidden="true"><use href="img/iconos.svg#i-doc"/></svg>
-      </article>
-      <article class="kpi4 ambar estatico">
-        <span class="kpi4-icono"><svg aria-hidden="true"><use href="img/iconos.svg#i-cal"/></svg></span>
-        <span class="kpi4-etiqueta">Último pago</span>
-        <span class="kpi4-valor" id="kpi-ultimo">—</span>
-        <svg class="kpi4-fondo" aria-hidden="true"><use href="img/iconos.svg#i-cal"/></svg>
-      </article>
-    </section>
-
-    <form class="filtros" id="filtros" role="search">
-      <div class="campo">
-        <label for="f-desde">Desde</label>
-        <input type="date" id="f-desde">
-      </div>
-      <div class="campo">
-        <label for="f-hasta">Hasta</label>
-        <input type="date" id="f-hasta">
-      </div>
-      <div class="campo">
-        <label for="f-cuenta">Cuenta</label>
-        <div class="select"><select id="f-cuenta"><option value="">Todas las cuentas</option></select><svg aria-hidden="true"><use href="img/iconos.svg#i-chev"/></svg></div>
-      </div>
-      <div class="campo">
-        <label for="f-q">Billing ID</label>
-        <div class="buscar"><svg aria-hidden="true"><use href="img/iconos.svg#i-search"/></svg><input type="search" id="f-q" placeholder="0000-0000-0000" maxlength="20" inputmode="numeric"></div>
-      </div>
-      <button class="btn btn-secundario" type="button" id="btn-limpiar">Limpiar</button>
-    </form>
 
     <section class="panel historial">
-      <div class="panel-titulo">
-        <span class="bloque-icono indigo"><svg aria-hidden="true"><use href="img/iconos.svg#i-doc"/></svg></span>
-        <div><h2>Historial de recibos</h2><p>Agrupados por fecha de pago</p></div>
+      <div class="historial-cabecera">
+        <div><h2>Historial de recibos</h2><p class="tenue">Agrupados por fecha de pago</p></div>
       </div>
+      <form class="filtros" id="filtros" role="search">
+        <div class="campo">
+          <label for="f-desde">Desde</label>
+          <input type="date" id="f-desde">
+        </div>
+        <div class="campo">
+          <label for="f-hasta">Hasta</label>
+          <input type="date" id="f-hasta">
+        </div>
+        <div class="campo">
+          <label for="f-cuenta">Cuenta</label>
+          <div class="select"><select id="f-cuenta"><option value="">Todas las cuentas</option></select><svg aria-hidden="true"><use href="img/iconos.svg#i-chev"/></svg></div>
+        </div>
+        <div class="campo">
+          <label for="f-q">Billing ID</label>
+          <div class="buscar"><svg aria-hidden="true"><use href="img/iconos.svg#i-search"/></svg><input type="search" id="f-q" placeholder="0000-0000-0000" maxlength="20" inputmode="numeric"></div>
+        </div>
+        <button class="btn btn-secundario" type="button" id="btn-limpiar">Limpiar</button>
+      </form>
       <div class="tabla-scroll">
         <table class="tabla tarjetas">
           <thead>
